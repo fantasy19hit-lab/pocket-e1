@@ -1,0 +1,7 @@
+# Optional Internet Radio Stations Config for Pocket-E1
+# Place on device at /userdata/mc-e1/radio.conf
+# Format: StationName|Tag|StreamURL  (HTTP/HTTPS MP3 or HLS .m3u8 streams you are authorized to listen to)
+# Lines starting with # are ignored.
+
+示例轻音乐台|音乐|https://radio.example.com/calm-piano.mp3
+示例自然白噪音|自然|https://radio.example.com/forest-rain.m3u8

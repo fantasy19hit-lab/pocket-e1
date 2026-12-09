@@ -1,0 +1,6 @@
+# Optional Real-Time AI Voice Companion config
+# Place on device at /userdata/mc-e1/ai_voice.conf (chmod 600)
+# Leave absent to run 100% offline with zero network dependency!
+url=wss://your-voice-gateway.example.com/ws
+token=replace-with-your-secret-bearer-token-min-16-chars
+ca_file=/etc/sogou/roots.pem

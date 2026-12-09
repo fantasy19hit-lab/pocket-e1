@@ -1,0 +1,6 @@
+# Optional 8-Mic Array Calibration for GCC-PHAT Sound Localization
+# Place on device at /userdata/mc-e1/mic_cal.conf
+active_mask=255
+energy_thresh=0.015
+stealth_warn=0.025
+stealth_alert=0.070

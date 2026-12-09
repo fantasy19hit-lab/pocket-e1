@@ -1,0 +1,26 @@
+# Build outputs
+build/
+*.o
+*.dylib
+*.so
+
+# Generated large audio & font assets (reproducible via make sfx / make voice)
+assets/sfx/*.wav
+assets/voice/*.wav
+assets/stories/
+assets/font_cjk24.bin
+preview/
+
+# Local secrets & device configs (NEVER commit real tokens!)
+*.conf
+!config/*.example
+*.env
+.env*
+secrets/
+
+# Python / OS noise
+__pycache__/
+*.pyc
+.DS_Store
+*.raw
+*.ppm

@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pocket-E1 — 桌面浏览器模拟器</title>
+<style>
+  :root {
+    --bg: #0f141e;
+    --panel: #171e2b;
+    --border: #2a354a;
+    --text: #e6eefb;
+    --muted: #8ea0be;
+    --accent: #47d16c;
+    --cyan: #38bdf8;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 30% 10%, #1c273a, var(--bg) 65%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Noto Sans SC", "Segoe UI", sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 32px;
+    gap: 18px;
+  }
+  header { text-align: center; }
+  header h1 { margin: 0 0 6px; font-size: 22px; letter-spacing: 0.4px; }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+  .layout {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 24px;
+    max-width: 920px;
+    width: 100%;
+  }
+  /* Hardware body */
+  .device {
+    background: linear-gradient(180deg, #273041 0%, #1a212e 100%);
+    border: 2px solid #39465e;
+    border-radius: 34px;
+    padding: 18px 20px 24px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .mic-dots {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    color: #5b6b88;
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+  .led-bar {
+    width: 140px;
+    height: 7px;
+    border-radius: 999px;
+    background: #38bdf8;
+    box-shadow: 0 0 14px #38bdf8;
+    transition: background-color 0.15s, box-shadow 0.15s;
+  }
+  .screen-bezel {
+    background: #080a0f;
+    padding: 10px;
+    border-radius: 18px;
+    border: 2px solid #0e131c;
+    box-shadow: inset 0 0 12px rgba(0,0,0,0.9);
+  }
+  #screen {
+    display: block;
+    width: 320px;
+    height: 320px;
+    image-rendering: pixelated;
+    border-radius: 8px;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    background: #0b1018;
+  }
+  .hw-keys {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
+  }
+  .hw-keys button {
+    background: #232c3d;
+    border: 1px solid #3a4760;
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.06s, background 0.12s;
+  }
+  .hw-keys button:active { transform: scale(0.96); background: #2f3b52; }
+  .hw-keys button.rec { border-color: #ef4444; color: #fca5a5; }
+  .hw-keys button.mark { border-color: #38bdf8; color: #bae6fd; }
+
+  /* Right control panel */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 18px;
+    width: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .panel h2 { margin: 0; font-size: 15px; color: #dbe7ff; }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.55; margin: 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    background: #222d40;
+    border: 1px solid #354560;
+    color: var(--text);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .btn:hover { background: #2a3850; }
+  .btn.primary { background: #1e4d30; border-color: #38a169; color: #d8ffe4; }
+  .radar-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .status-box {
+    background: #101622;
+    border: 1px solid #243047;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #9fb3d4;
+    line-height: 1.5;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #24334b;
+    color: #a9c7f7;
+    font-size: 11px;
+    margin-right: 6px;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Pocket-E1 开源口袋机 · 桌面模拟器</h1>
+    <p>运行与实机完全相同的 C 语言渲染 / 声学 / 存档引擎 · 支持点击、滑动与硬件三键</p>
+  </header>
+
+  <div class="layout">
+    <div class="device">
+      <div class="mic-dots">● ● ● ● 8-MIC ARRAY ● ● ● ●</div>
+      <div id="led" class="led-bar" title="模拟顶部呼吸灯"></div>
+      <div class="screen-bezel">
+        <canvas id="screen" width="320" height="320"></canvas>
+      </div>
+      <div class="hw-keys">
+        <button class="rec" id="btnRec" title="快捷键: Space">● REC 录制</button>
+        <button class="mark" id="btnMark" title="快捷键: M">◆ MARK 切换</button>
+        <button id="btnStop" title="快捷键: Esc">■ STOP 返回</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div>
+        <h2>声音孵蛋测试（无需麦克风也能玩）</h2>
+        <p class="hint">进入「声音孵蛋」后点屏幕开始录制，可直接使用浏览器麦克风，或点下方一键合成声纹立即孵化。</p>
+      </div>
+      <div class="row">
+        <button class="btn primary" onclick="sendSynthCapture('Animal', 0.86, 520)">🐦 啾啾鸟鸣</button>
+        <button class="btn primary" onclick="sendSynthCapture('Water', 0.85, 340)">🌊 海浪水声</button>
+        <button class="btn primary" onclick="sendSynthCapture('Music', 0.88, 780)">✨ 星空旋律</button>
+        <button class="btn primary" onclick="sendSynthCapture('Clapping', 0.90, 260)">👏 掌声雷动</button>
+      </div>
+
+      <div>
+        <h2>声波雷达 / 回声躲猫猫模拟</h2>
+        <p class="hint">切换到「声波雷达」或「回声躲猫猫」后，点方向键注入模拟 8 麦方位声源。</p>
+      </div>
+      <div class="radar-pad">
+        <div></div>
+        <button class="btn" onclick="pulseRadar(0, 0.72)">↑ 前 (0°)</button>
+        <div></div>
+        <button class="btn" onclick="pulseRadar(270, 0.72)">← 左 (270°)</button>
+        <button class="btn" onclick="pulseRadar(45, 0.92)">💥 大声告警</button>
+        <button class="btn" onclick="pulseRadar(90, 0.72)">→ 右 (90°)</button>
+        <div></div>
+        <button class="btn" onclick="pulseRadar(180, 0.72)">↓ 后 (180°)</button>
+        <div></div>
+      </div>
+
+      <div class="row">
+        <button class="btn" id="btnMute" onclick="toggleMute()">🔊 声音：开启</button>
+        <button class="btn" onclick="sendEvent(EV_KEY_VOL_UP)">🔉 音量+</button>
+        <button class="btn" onclick="sendEvent(EV_KEY_VOL_DOWN)">🔈 音量-</button>
+      </div>
+
+      <div class="status-box" id="status">
+        <div><span class="badge">状态</span>就绪，点击左侧 320×320 屏幕开始体验</div>
+        <div style="margin-top:6px;">快捷操作：左滑进入应用墙 · <code>Space</code>=REC · <code>M</code>=MARK · <code>Esc</code>=STOP</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const EV_KEY_REC_DOWN  = 1;
+const EV_KEY_REC_UP    = 2;
+const EV_KEY_MARK_DOWN = 3;
+const EV_KEY_MARK_UP   = 4;
+const EV_KEY_STOP_DOWN = 5;
+const EV_KEY_STOP_UP   = 6;
+const EV_KEY_VOL_UP    = 7;
+const EV_KEY_VOL_DOWN  = 8;
+const EV_TOUCH_DOWN    = 11;
+const EV_TOUCH_UP      = 12;
+
+const LED_COLORS = ["#94a3b8", "#ef4444", "#22c55e", "#facc15", "#38bdf8", "#c084fc", "#f8fafc"];
+
+const canvas = document.getElementById("screen");
+const ctx = canvas.getContext("2d");
+const ledEl = document.getElementById("led");
+const statusEl = document.getElementById("status");
+
+let muted = false;
+let audioEl = new Audio();
+let recording = false;
+let pointerDown = false;
+
+function setStatus(msg) {
+  statusEl.innerHTML = `<div><span class="badge">状态</span>${msg}</div>`
+    + `<div style="margin-top:6px;">快捷操作：左右/上下滑动切屏 · <code>Space</code>=REC · <code>M</code>=MARK · <code>Esc</code>=STOP</div>`;
+}
+
+function toggleMute() {
+  muted = !muted;
+  document.getElementById("btnMute").textContent = muted ? "🔇 声音：静音" : "🔊 声音：开启";
+}
+
+function playUrl(url) {
+  if (muted || !url) return;
+  audioEl.pause();
+  audioEl = new Audio(url);
+  audioEl.play().catch(() => {});
+}
+
+async function sendEvent(type, x = 0, y = 0) {
+  await fetch("/event", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ type, x, y })
+  });
+}
+
+async function pulseRadar(angle, level) {
+  await fetch("/radar", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ angle, level })
+  });
+  setStatus(`已注入模拟声波：方位 ${angle}°，强度 ${Math.round(level * 100)}%`);
+}
+
+async function sendSynthCapture(tag, prob, freq) {
+  const sr = 16000;
+  const n = sr * 1; // 1 second
+  const buf = new Int16Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / sr;
+    const env = Math.sin(Math.PI * t);
+    const wave = Math.sin(2 * Math.PI * (freq + 120 * Math.sin(8 * t)) * t);
+    buf[i] = Math.max(-32767, Math.min(32767, Math.round(env * wave * 18000)));
+  }
+  const r = await fetch(`/capture?tag0=${encodeURIComponent(tag)}&prob0=${prob}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/octet-stream" },
+    body: buf.buffer
+  });
+  const data = await r.json();
+  setStatus(`声纹采样完成！孵化奇兽编号 #${data.mob_index}`);
+}
+
+async function recordFromMicOrFallback() {
+  if (recording) return;
+  recording = true;
+  setStatus("正在聆听 1.2 秒声音…");
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error("no mic");
+    }
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const ac = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+    const src = ac.createMediaStreamSource(stream);
+    const proc = ac.createScriptProcessor(4096, 1, 1);
+    const chunks = [];
+    proc.onaudioprocess = (e) => {
+      const f32 = e.inputBuffer.getChannelData(0);
+      const i16 = new Int16Array(f32.length);
+      for (let i = 0; i < f32.length; i++) {
+        i16[i] = Math.max(-32767, Math.min(32767, Math.round(f32[i] * 32767)));
+      }
+      chunks.push(i16);
+    };
+    src.connect(proc);
+    proc.connect(ac.destination);
+    await new Promise((res) => setTimeout(res, 1200));
+    proc.disconnect();
+    src.disconnect();
+    stream.getTracks().forEach((t) => t.stop());
+    ac.close();
+
+    const total = chunks.reduce((s, a) => s + a.length, 0);
+    const merged = new Int16Array(total);
+    let off = 0;
+    for (const c of chunks) { merged.set(c, off); off += c.length; }
+    await fetch("/capture", {
+      method: "POST",
+      headers: { "Content-Type": "application/octet-stream" },
+      body: merged.buffer
+    });
+    setStatus("麦克风录制完成，正在孵化！");
+  } catch (_) {
+    // Graceful fallback when browser has no mic permission
+    const presets = [
+      ["Animal", 0.85, 520],
+      ["Water", 0.84, 340],
+      ["Music", 0.86, 760],
+      ["Clapping", 0.88, 280]
+    ];
+    const p = presets[Math.floor(Math.random() * presets.length)];
+    await sendSynthCapture(p[0], p[1], p[2]);
+  } finally {
+    recording = false;
+  }
+}
+
+// Pointer / touch handling
+function canvasXY(e) {
+  const rect = canvas.getBoundingClientRect();
+  const x = Math.max(0, Math.min(319, Math.round((e.clientX - rect.left) * 320 / rect.width)));
+  const y = Math.max(0, Math.min(319, Math.round((e.clientY - rect.top) * 320 / rect.height)));
+  return [x, y];
+}
+
+canvas.addEventListener("pointerdown", (e) => {
+  pointerDown = true;
+  canvas.setPointerCapture(e.pointerId);
+  const [x, y] = canvasXY(e);
+  sendEvent(EV_TOUCH_DOWN, x, y);
+});
+canvas.addEventListener("pointerup", (e) => {
+  if (!pointerDown) return;
+  pointerDown = false;
+  const [x, y] = canvasXY(e);
+  sendEvent(EV_TOUCH_UP, x, y);
+});
+canvas.addEventListener("pointercancel", (e) => {
+  if (!pointerDown) return;
+  pointerDown = false;
+  const [x, y] = canvasXY(e);
+  sendEvent(EV_TOUCH_UP, x, y);
+});
+
+// Hardware key buttons
+function bindKeyBtn(id, downEv, upEv) {
+  const el = document.getElementById(id);
+  el.addEventListener("pointerdown", () => sendEvent(downEv, 0, 0));
+  el.addEventListener("pointerup", () => sendEvent(upEv, 0, 0));
+}
+bindKeyBtn("btnRec", EV_KEY_REC_DOWN, EV_KEY_REC_UP);
+bindKeyBtn("btnMark", EV_KEY_MARK_DOWN, EV_KEY_MARK_UP);
+bindKeyBtn("btnStop", EV_KEY_STOP_DOWN, EV_KEY_STOP_UP);
+
+// Keyboard shortcuts
+window.addEventListener("keydown", (e) => {
+  if (e.repeat) return;
+  if (e.code === "Space") { e.preventDefault(); sendEvent(EV_KEY_REC_DOWN); }
+  else if (e.key === "m" || e.key === "M") { sendEvent(EV_KEY_MARK_DOWN); }
+  else if (e.key === "Escape") { sendEvent(EV_KEY_STOP_DOWN); }
+});
+window.addEventListener("keyup", (e) => {
+  if (e.code === "Space") { e.preventDefault(); sendEvent(EV_KEY_REC_UP); }
+  else if (e.key === "m" || e.key === "M") { sendEvent(EV_KEY_MARK_UP); }
+  else if (e.key === "Escape") { sendEvent(EV_KEY_STOP_UP); }
+});
+
+// Frame loop (~15 FPS)
+let busy = false;
+async function pollFrame() {
+  if (busy) return;
+  busy = true;
+  try {
+    const res = await fetch("/frame");
+    if (res.ok) {
+      const sfx = res.headers.get("X-MC-SFX") || "";
+      const wav = res.headers.get("X-MC-WAV") || "";
+      const cap = res.headers.get("X-MC-CAPTURE") || "0";
+      const ledC = parseInt(res.headers.get("X-MC-LED-COLOR") || "4", 10);
+      const ledP = parseInt(res.headers.get("X-MC-LED-PWM") || "140", 10);
+
+      const col = LED_COLORS[Math.max(0, Math.min(LED_COLORS.length - 1, ledC))];
+      ledEl.style.backgroundColor = col;
+      ledEl.style.boxShadow = `0 0 ${Math.round(ledP / 12)}px ${col}`;
+
+      if (sfx) playUrl("/sfx/" + sfx);
+      else if (wav) playUrl("/capture/" + wav);
+      if (cap === "1") recordFromMicOrFallback();
+
+      const blob = await res.blob();
+      const bmp = await createImageBitmap(blob);
+      ctx.drawImage(bmp, 0, 0);
+      bmp.close();
+    }
+  } catch (_) {}
+  busy = false;
+}
+setInterval(pollFrame, 66);
+pollFrame();
+</script>
+</body>
+</html>

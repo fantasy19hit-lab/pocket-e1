@@ -1,0 +1,6 @@
+# Optional Cloud Save Backup config (works with server/sync_server.py)
+# Place on device at /userdata/mc-e1/sync.conf (chmod 600)
+url=https://your-sync-host.example.com/e1/
+device=my-e1-01
+token=replace-with-your-sync-token-min-16-chars
+ca_file=/etc/sogou/roots.pem

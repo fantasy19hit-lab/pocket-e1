@@ -1,0 +1,8 @@
+FROM debian:bullseye-slim
+
+RUN printf 'deb http://deb.debian.org/debian bullseye main\ndeb http://archive.debian.org/debian-security bullseye-security main\n' > /etc/apt/sources.list && \
+    apt-get -o Acquire::Check-Valid-Until=false update -qq && \
+    apt-get install -y --no-install-recommends \
+      gcc libc6-dev binutils \
+      libasound2-dev libssl-dev libopus-dev && \
+    rm -rf /var/lib/apt/lists/*
